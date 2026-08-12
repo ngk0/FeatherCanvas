@@ -191,7 +191,11 @@ void loop() {
     Serial.print(F("fps ~ "));
     Serial.print((frames * 1000.0f) / (ms - lastReport));
     Serial.print(F("   faces ")); Serial.print(nf);
-    Serial.print(F("/")); Serial.println((int)(NSTROKE * 6));
+    Serial.print(F("/")); Serial.print((int)(NSTROKE * 6));
+    // Repeated here rather than only in setup(): a native-USB port does not
+    // enumerate until setup() has returned, so that line is easily missed.
+    Serial.print(F("   transfer "));
+    Serial.println(canvas.dmaActive() ? F("DMA") : F("blocking"));
     frames = 0;
     lastReport = ms;
   }

@@ -172,6 +172,13 @@ Full-screen per-pixel effects, same hardware:
 Transfer runs at 0.38 us per byte against a 0.33 us bus limit at 24 MHz. The
 remainder is per-row DMA job setup.
 
+Dirty rectangles in practice: the `HelloCanvas` example moves a 16 pixel ball
+over a static background at 615 fps. The identical sketch sending the whole
+240x160 window every frame manages 34.
+
+All numbers on this page were captured from a Feather M0 WiFi over serial, not
+estimated.
+
 ### Measure it on your own board
 
 Do not take the numbers above on faith. The `Benchmark` example reports what

@@ -6,7 +6,8 @@
 // and costs nothing.
 //
 // Compare with markAllDirty(), which sends the whole window every frame. On a
-// Feather M0 that is the difference between roughly 100 and 30 fps here.
+// Feather M0 WiFi at 24 MHz SPI this runs at about 615 fps; the same sketch
+// sending the full 240x160 window every frame manages 34.
 
 #include <SPI.h>
 #include <Adafruit_GFX.h>
@@ -54,14 +55,12 @@ void setup() {
 // enumerate until setup() has returned, so anything printed there is lost.
 static void report() {
   static uint32_t frames = 0, last = 0;
-  if (!frames++) {
-    Serial.print(F("transfer: "));
-    Serial.println(canvas.dmaActive() ? F("DMA") : F("blocking"));
-  }
+  frames++;
   const uint32_t now = millis();
   if (now - last >= 2000) {
     Serial.print(frames * 1000.0f / (now - last));
-    Serial.println(F(" fps"));
+    Serial.print(F(" fps, transfer "));
+    Serial.println(canvas.dmaActive() ? F("DMA") : F("blocking"));
     frames = 0;
     last = now;
   }

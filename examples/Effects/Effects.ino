@@ -183,7 +183,9 @@ void loop() {
   if (ms - lastReport >= 2000) {
     Serial.print(FX[effect]);
     Serial.print(F("  fps ~ "));
-    Serial.println((frames * 1000.0f) / (ms - lastReport));
+    Serial.print((frames * 1000.0f) / (ms - lastReport));
+    Serial.print(F("   transfer "));
+    Serial.println(canvas.dmaActive() ? F("DMA") : F("blocking"));
     frames = 0;
     lastReport = ms;
   }
