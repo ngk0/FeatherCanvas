@@ -1,0 +1,34 @@
+#######################################
+# Syntax Coloring Map For FeatherCanvas
+#######################################
+
+#######################################
+# Datatypes (KEYWORD1)
+#######################################
+
+FeatherCanvas	KEYWORD1
+FCRect	KEYWORD1
+
+#######################################
+# Methods and Functions (KEYWORD2)
+#######################################
+
+begin	KEYWORD2
+gfx	KEYWORD2
+buffer	KEYWORD2
+width	KEYWORD2
+height	KEYWORD2
+scale	KEYWORD2
+dmaActive	KEYWORD2
+setContentBounds	KEYWORD2
+markAllDirty	KEYWORD2
+refreshRect	KEYWORD2
+push	KEYWORD2
+fillQuad	KEYWORD2
+valid	KEYWORD2
+
+#######################################
+# Constants (LITERAL1)
+#######################################
+
+FEATHERCANVAS_DMA_CAPABLE	LITERAL1
