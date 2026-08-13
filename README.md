@@ -1,6 +1,6 @@
 # FeatherCanvas
 
-[![Compile Examples](https://github.com/GITHUB_USER/FeatherCanvas/actions/workflows/compile-examples.yml/badge.svg)](https://github.com/GITHUB_USER/FeatherCanvas/actions/workflows/compile-examples.yml)
+[![Compile Examples](https://github.com/ngk0/FeatherCanvas/actions/workflows/compile-examples.yml/badge.svg)](https://github.com/ngk0/FeatherCanvas/actions/workflows/compile-examples.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Arduino](https://img.shields.io/badge/platform-SAMD21%20%7C%20SAMD51-teal.svg)](#hardware)
 
@@ -58,7 +58,7 @@ Feather M0 mapping is hardware-tested.
 Clone into your Arduino libraries folder:
 
 ```
-git clone https://github.com/GITHUB_USER/FeatherCanvas.git
+git clone https://github.com/ngk0/FeatherCanvas.git
 ```
 
 Requires `Adafruit_GFX`, `Adafruit_ILI9341` (or another `Adafruit_SPITFT`
