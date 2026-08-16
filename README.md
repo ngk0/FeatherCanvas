@@ -127,6 +127,8 @@ skip the rest. There is no win available in that case.
 | `markAllDirty()` | Transfer the whole canvas |
 | `push()` | Scale and stream to the panel, returns bytes sent |
 | `fillQuad(px, py, color)` | Scanline-fill a convex quad |
+| `fillSpan(x, y, w, color)` | Fill a horizontal run, clipped |
+| `fillRect(x, y, w, h, color)` | Fill a rectangle, clipped |
 | `dmaActive()` | False if DMA could not be claimed |
 
 `begin()` returns false only if memory allocation failed. If a DMA channel is
@@ -147,6 +149,23 @@ overdraw is invisible, whereas half-open spans leave hairline seams.
 
 The quad must be convex, and the four points must be given in order around the
 perimeter. Winding direction does not matter.
+
+## fillSpan and fillRect
+
+Use these for backdrops and large flat areas rather than
+`gfx().drawFastHLine()` or `gfx().fillRect()`.
+
+Both end up writing the same buffer. The difference is how they get there:
+Adafruit_GFX dispatches a virtual `writePixel()` per pixel, which on a 48 MHz
+Cortex-M0+ costs **244 ns/px**. `fillSpan()` writes the buffer directly, pairing
+pixels into 32-bit stores where alignment allows, at **106 ns/px** -- a **2.3x**
+difference, measured by the `Benchmark` example.
+
+The same paired-store fill backs `fillQuad()`, which is why a quad now costs
+579 us against 1075 us in 1.0.0.
+
+Reach for `buffer()` instead when you are writing a computed pattern rather than
+a flat colour; these two only help when the colour is constant across the run.
 
 ## Measured performance
 
@@ -202,14 +221,31 @@ transfer    : DMA
   ceiling   : 376.27 fps
 
 --- rasteriser, 500 quads ---
-  fillQuad       : 1074.66 us/quad
-  2x fillTriangle: 1669.06 us/quad
-  speedup        : 1.55x
+  fillQuad       : 579.39 us/quad
+  2x fillTriangle: 1669.70 us/quad
+  speedup        : 2.88x
+
+--- span fill, 2000 full-width rows ---
+  fillSpan      : 12.67 us/row  (105.58 ns/px)
+  drawFastHLine : 29.24 us/row  (243.69 ns/px)
+  speedup       : 2.31x
 ```
 
 The gap between 34 fps for a full window and 376 fps for a quarter of it is the
 whole argument for dirty rectangles. Transfer dominates, so the cheapest pixel
 is one you do not send.
+
+### Where the time actually goes
+
+Worth stating plainly, because it is easy to optimise the wrong thing: on this
+part, a flat fill costs about 100 ns/px while a single software `sqrtf` plus a
+handful of float multiplies costs several microseconds. The SAMD21 has no FPU,
+so every float operation is a library call.
+
+A per-row `sqrtf` over an 80 row canvas can therefore outweigh filling every
+pixel on it. When a drawing loop is slower than expected, count the float
+operations per row before assuming the fill is at fault -- and prefer boot-time
+tables for anything whose value depends only on the row index.
 
 ## What this does not do
 

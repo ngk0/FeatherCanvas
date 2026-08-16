@@ -125,6 +125,29 @@ public:
    */
   void fillQuad(const int16_t *px, const int16_t *py, uint16_t color);
 
+  /*!
+   * @brief Fill a horizontal run of pixels. Clipped to the canvas.
+   *
+   * Prefer this to gfx().drawFastHLine() for backdrops and large flat areas.
+   * Adafruit_GFX reaches the same buffer through a virtual writePixel() per
+   * pixel; this writes it directly, in 32-bit pairs where alignment allows. See
+   * the Benchmark example for the measured difference on your own hardware.
+   *
+   * @param x  Leftmost pixel.
+   * @param y  Row.
+   * @param w  Run length in pixels. Non-positive is a no-op.
+   * @param color RGB565.
+   */
+  void fillSpan(int16_t x, int16_t y, int16_t w, uint16_t color);
+
+  /*!
+   * @brief Fill a rectangle. Clipped to the canvas.
+   *
+   * Row-at-a-time fillSpan(). Same reasoning as above versus
+   * gfx().fillRect().
+   */
+  void fillRect(int16_t x, int16_t y, int16_t w, int16_t h, uint16_t color);
+
 private:
   void buildRow(int16_t y, int16_t x0, int16_t w, uint8_t *dst);
   void blockingWrite(const uint8_t *p, uint32_t n);

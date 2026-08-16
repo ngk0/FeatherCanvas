@@ -5,6 +5,31 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0]
+
+### Added
+
+* `fillSpan()` and `fillRect()`, direct clipped fills into the canvas buffer.
+  `Adafruit_GFX` reaches the same buffer through a virtual `writePixel()` per
+  pixel, measured at 244 ns/px on a Feather M0; these store directly, pairing
+  pixels into 32-bit writes, at 106 ns/px. 2.3x.
+* `Benchmark` now measures span fill against `gfx().drawFastHLine()`.
+
+### Changed
+
+* `fillQuad()` uses the same paired-store fill for its scanlines: 579 us/quad
+  against 1075 us in 1.0.0, a 1.86x improvement. Relative to two
+  `fillTriangle()` calls it goes from 1.55x to 2.88x.
+
+### Notes
+
+Both figures come from the `Benchmark` example on a Feather M0 WiFi with a 2.4"
+TFT FeatherWing at 24 MHz SPI, with the 1.0.0 scanline loop rebuilt and
+re-measured on the same board rather than quoted from the previous release.
+
+Transfer throughput is unchanged at 0.38 us/byte; this release only affects the
+cost of putting pixels into the canvas, not of getting them out to the panel.
+
 ## [1.0.0]
 
 First release.

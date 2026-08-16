@@ -95,6 +95,30 @@ static void runBenchmark() {
   Serial.print(F("  2x fillTriangle: ")); Serial.print(elTri / 500.0f); Serial.println(F(" us/quad"));
   Serial.print(F("  speedup       : ")); Serial.print(elTri / (float)elQuad); Serial.println(F("x"));
 
+  // ---- span fill ----
+  //
+  // Both routines end up writing the same buffer. The difference is purely how
+  // they get there: Adafruit_GFX dispatches a virtual writePixel() per pixel,
+  // fillSpan() stores directly, in 32-bit pairs.
+  banner("span fill, 2000 full-width rows");
+  const int SPANS = 2000;
+
+  t = micros();
+  for (int i = 0; i < SPANS; i++) canvas.fillSpan(0, i % CH, CW, i & 0xFFFF);
+  const uint32_t elSpan = micros() - t;
+
+  t = micros();
+  for (int i = 0; i < SPANS; i++) canvas.gfx().drawFastHLine(0, i % CH, CW, i & 0xFFFF);
+  const uint32_t elHLine = micros() - t;
+
+  Serial.print(F("  fillSpan      : ")); Serial.print(elSpan / (float)SPANS);
+  Serial.print(F(" us/row  (")); Serial.print(elSpan * 1000.0f / (SPANS * (float)CW));
+  Serial.println(F(" ns/px)"));
+  Serial.print(F("  drawFastHLine : ")); Serial.print(elHLine / (float)SPANS);
+  Serial.print(F(" us/row  (")); Serial.print(elHLine * 1000.0f / (SPANS * (float)CW));
+  Serial.println(F(" ns/px)"));
+  Serial.print(F("  speedup       : ")); Serial.print(elHLine / (float)elSpan); Serial.println(F("x"));
+
   Serial.println();
   Serial.println(F("done"));
 }

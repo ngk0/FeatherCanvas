@@ -25,6 +25,8 @@ markAllDirty	KEYWORD2
 refreshRect	KEYWORD2
 push	KEYWORD2
 fillQuad	KEYWORD2
+fillSpan	KEYWORD2
+fillRect	KEYWORD2
 valid	KEYWORD2
 
 #######################################

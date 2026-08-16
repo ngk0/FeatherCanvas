@@ -7,6 +7,24 @@
 #include "FeatherCanvas.h"
 #include <string.h>
 
+// Fill a run of pixels, pairing them into 32-bit stores where alignment allows.
+//
+// The buffer is RGB565, so a naive fill issues one halfword store per pixel.
+// Pairing halves the store count for the bulk of any run longer than a couple
+// of pixels. The lead-in test costs one AND and one branch, and a row's parity
+// is fixed by the stride, so it resolves the same way for the whole run.
+static inline void fcRunFill(uint16_t *p, int32_t n, uint16_t color) {
+  if (n <= 0) return;
+  if (((uintptr_t)p & 2) != 0) {         // odd address: one pixel to align
+    *p++ = color;
+    if (--n == 0) return;
+  }
+  uint32_t *q = (uint32_t *)p;
+  const uint32_t c2 = ((uint32_t)color << 16) | color;
+  for (int32_t i = n >> 1; i > 0; i--) *q++ = c2;
+  if (n & 1) *(uint16_t *)q = color;
+}
+
 #if FEATHERCANVAS_DMA_CAPABLE
 // Adafruit_ZeroDMA's callback carries no user pointer, so completion state is
 // file-static. Consequence: only one FeatherCanvas may hold a DMA channel at a
@@ -239,7 +257,23 @@ void FeatherCanvas::fillQuad(const int16_t *px, const int16_t *py, uint16_t colo
     if (xb < xa) continue;
     if (xa < 0) xa = 0;
     if (xb > (int32_t)_w - 1) xb = _w - 1;
-    uint16_t *row = _buf + (uint32_t)y * _w;
-    for (int32_t x = xa; x <= xb; x++) row[x] = color;
+    fcRunFill(_buf + (uint32_t)y * _w + xa, xb - xa + 1, color);
   }
+}
+
+void FeatherCanvas::fillSpan(int16_t x, int16_t y, int16_t w, uint16_t color) {
+  if (w <= 0 || y < 0 || y >= (int16_t)_h) return;
+  int32_t xa = x, xb = (int32_t)x + w - 1;
+  if (xa < 0) xa = 0;
+  if (xb > (int32_t)_w - 1) xb = (int32_t)_w - 1;
+  if (xb < xa) return;
+  fcRunFill(_buf + (uint32_t)y * _w + xa, xb - xa + 1, color);
+}
+
+void FeatherCanvas::fillRect(int16_t x, int16_t y, int16_t w, int16_t h, uint16_t color) {
+  if (w <= 0 || h <= 0) return;
+  int32_t ya = y, yb = (int32_t)y + h - 1;
+  if (ya < 0) ya = 0;
+  if (yb > (int32_t)_h - 1) yb = (int32_t)_h - 1;
+  for (int32_t yy = ya; yy <= yb; yy++) fillSpan(x, (int16_t)yy, w, color);
 }
